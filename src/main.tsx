@@ -62,10 +62,11 @@ function search(q: string) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const has = (text: string, w: string) => text.toLowerCase().split(/[^a-z']+/).some((t) => t.startsWith(w));
-  const named = (n: Page) => words.every((w) => has(n.data.name, w) || has(n.data.also?.join(" ") ?? "", w));
+  const key = (n: Page) => `${n.data.name} ${n.data.also?.join(" ") ?? ""}`;
+  const named = (n: Page) => words.every((w) => has(key(n), w));
   const rank = (n: Page) => (n.data.name.toLowerCase().startsWith(q.trim().toLowerCase()) ? 2 : named(n) ? 1 : 0);
   return searchable
-    .filter((n) => words.every((w) => has(n.data.name, w) || has(n.data.also?.join(" ") ?? "", w) || has(n.data.description, w)))
+    .filter((n) => words.every((w) => has(key(n), w) || has(n.data.description, w)))
     .sort((a, b) => rank(b) - rank(a))
     .slice(0, 8);
 }

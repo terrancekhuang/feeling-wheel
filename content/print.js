@@ -3,10 +3,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parse } from "yaml";
 import { loadBible } from "./bible.js";
-import { publish } from "./publish.js";
+import { esc as escAttr, publish } from "./publish.js";
 
 const tree = publish(parse(readFileSync(new URL("./emotions.yaml", import.meta.url), "utf8")), loadBible(), true);
-const esc = (s = "") => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const esc = (s = "") => escAttr(s);
 
 const verses = (title, vs = []) =>
   `<h3>${title}</h3>` + vs.map((v) => `<p class="v">${esc(v.text)} <b>${esc(v.ref)}</b></p>`).join("");

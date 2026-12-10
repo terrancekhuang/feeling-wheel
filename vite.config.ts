@@ -45,7 +45,7 @@ function content(): Plugin {
       };
       data.forEach(walk);
 
-      const files = ["/", ...Object.keys(bundle).filter((f) => f !== "index.html"), ...readdirSync("public").filter((f) => !f.startsWith("_"))].map((f) => (f.startsWith("/") ? f : `/${f}`));
+      const files = ["/", ...Object.keys(bundle).filter((f) => f !== "index.html"), ...readdirSync("public")].map((f) => (f.startsWith("/") ? f : `/${f}`));
       const version = createHash("sha256").update(html + files.join()).digest("hex").slice(0, 12);
       const sw = readFileSync("sw.js", "utf8").replace("__VERSION__", version).replace("__FILES__", JSON.stringify(files));
       writeFileSync(join(dir, "sw.js"), sw);

@@ -3,8 +3,6 @@
 import { resolveVerse, verseNotes } from "./bible.js";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const RESERVED = new Set(["about"]);
-const RINGS = ["core", "middle", "specific"];
 const GROUPS = { god_sees_this: '"God sees this"', truth_to_hold: '"Truth to hold"' };
 const STEPS = ["reflection", "prayer", "action"];
 const KEYS = new Set(["name", "slug", "description", "also", "reviewed", "crisis", "children", ...Object.keys(GROUPS), ...STEPS]);
@@ -42,7 +40,7 @@ export function validate(tree, bible) {
     if (node.crisis !== undefined && typeof node.crisis !== "boolean") errors.push(`${where}: "crisis" must be true or false.`);
     if (typeof node.slug !== "string" || !SLUG.test(node.slug)) {
       errors.push(`${where}: slug "${node.slug}" must be lowercase words joined by hyphens.`);
-    } else if (RESERVED.has(node.slug)) {
+    } else if (node.slug === "about") {
       errors.push(`${where}: slug "${node.slug}" is reserved for another page.`);
     } else if (seen.has(node.slug)) {
       errors.push(`${where}: slug "${node.slug}" is already used by ${seen.get(node.slug)}.`);
@@ -80,7 +78,7 @@ export function validate(tree, bible) {
     }
 
     if (node.children !== undefined) {
-      if (RINGS[depth] === "specific") errors.push(`${where}: specific emotions (third ring) can't have children.`);
+      if (depth === 2) errors.push(`${where}: specific emotions (third ring) can't have children.`);
       else if (!Array.isArray(node.children)) errors.push(`${where}: "children" must be a list.`);
       else node.children.forEach((c) => visit(c, depth + 1, `${where} › `));
     }

@@ -15,7 +15,7 @@ export function publish(tree, bible, drafts) {
   return tree.map(one);
 }
 
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+export const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /** A description as a preview sentence: "a restless dread" → "A restless dread." @param {string} s */
 export const sentence = (s) => s[0].toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? "" : ".");

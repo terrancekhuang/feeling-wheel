@@ -2,9 +2,9 @@
 import { readFileSync } from "node:fs";
 
 /** @returns {Map<string, string>} "Psalm 42:5" -> verse text */
-export function loadBible(file = new URL("./bsb.txt", import.meta.url)) {
+export function loadBible() {
   const bible = new Map();
-  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
+  for (const line of readFileSync(new URL("./bsb.txt", import.meta.url), "utf8").split(/\r?\n/)) {
     const tab = line.indexOf("\t");
     if (tab > 0 && /\d+:\d+$/.test(line.slice(0, tab))) bible.set(line.slice(0, tab), line.slice(tab + 1).trim());
   }
@@ -22,7 +22,7 @@ function tidyQuotes(t) {
   if (count(t, "“") > count(t, "”") && t.startsWith("“")) t = t.slice(1);
   return t;
 }
-const TITLE = /^(For the choirmaster|A Psalm|A psalm|A song|A Song|A Maskil|A Miktam|A prayer|A Prayer|Of David|Of Asaph|Of Solomon|Of the sons|A Shiggaion)/;
+const TITLE = /^(For the choirmaster|A (psalm|song|maskil|miktam|prayer|shiggaion)|Of (David|Asaph|Solomon|the sons))/i;
 
 /** Things worth a second look in a resolved verse (not errors). */
 export function verseNotes(ref, text) {

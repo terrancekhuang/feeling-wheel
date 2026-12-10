@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { arc } from "d3-shape";
-import { interpolate } from "d3-interpolate";
 import { root, fill, type Node } from "./content";
 import { navigate, linkTo } from "./router";
 
@@ -11,7 +10,7 @@ const feelings = (n: number) => `${n} feeling${n === 1 ? "" : "s"}`;
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const nodes = root.descendants().slice(1);
-const bySlug = new Map(nodes.map((n) => [n.data.slug, n]));
+const mix = (a: Rect, b: Rect) => (t: number): Rect => ({ x0: a.x0 + (b.x0 - a.x0) * t, x1: a.x1 + (b.x1 - a.x1) * t, y0: a.y0 + (b.y0 - a.y0) * t, y1: a.y1 + (b.y1 - a.y1) * t, o: a.o + (b.o - a.o) * t });
 
 /** Where every slice sits when `p` is in the centre. Rings 1–2 (y units) are the tappable ones; ring 3 is a thin unlabelled rim. */
 function layout(p: Node) {
@@ -35,7 +34,7 @@ export default function Wheel({ initial }: { initial?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState(0);
-  const [focus, setFocus] = useState<Node>(() => bySlug.get(initial ?? "") ?? root);
+  const [focus, setFocus] = useState<Node>(() => nodes.find((n) => n.data.slug === initial) ?? root);
   const [rects, setRects] = useState(() => layout(focus));
   const [animating, setAnimating] = useState(false);
   // Labels are measured with the bundled font; re-measure once it has loaded.
@@ -66,7 +65,7 @@ export default function Wheel({ initial }: { initial?: string }) {
     setFocus(p);
     cancelAnimationFrame(frame.current);
     if (reduceMotion()) return setRects(to);
-    const lerp = new Map(nodes.map((d) => [d, interpolate(from.get(d)!, to.get(d)!)]));
+    const lerp = new Map(nodes.map((d) => [d, mix(from.get(d)!, to.get(d)!)]));
     const start = performance.now();
     setAnimating(true);
     const tick = (now: number) => {
@@ -109,7 +108,7 @@ export default function Wheel({ initial }: { initial?: string }) {
   function activate(d: Node, keyboard = false) {
     viaKeyboard.current = keyboard;
     if (d.children) zoom(d);
-    else navigate(`/${d.data.slug}`, null);
+    else navigate(`/${d.data.slug}`);
   }
 
   return (
